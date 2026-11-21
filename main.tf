@@ -13,17 +13,6 @@ locals {
   username = data.coder_workspace_owner.me.name
 }
 
-variable "docker_socket" {
-  default     = ""
-  description = "(Optional) Docker socket URI"
-  type        = string
-}
-
-provider "docker" {
-  # Defaulting to null if the variable is an empty string lets us have an optional variable without having to set our own default
-  host = var.docker_socket != "" ? var.docker_socket : null
-}
-
 data "coder_provisioner" "me" {}
 data "coder_workspace" "me" {}
 data "coder_workspace_owner" "me" {}
@@ -32,25 +21,10 @@ resource "coder_agent" "main" {
   arch           = data.coder_provisioner.me.arch
   os             = "linux"
   dir            = "/workspaces"
-  startup_script = <<-EOT
-    set -e
+  auth           = "token"
+  startup_script_behavior = "blocking"
+  startup_script = templatefile("${path.module}/scripts/startup.sh", {})
 
-    # Prepare user home with default files on first start.
-    if [ ! -f ~/.init_done ]; then
-      cp -rT /etc/skel ~
-      touch ~/.init_done
-    fi
-
-    # Ensure /workspaces is owned by the user
-    sudo chown -R $(id -u):$(id -g) /workspaces
-
-    # Add any commands that should be executed at workspace startup (e.g install requirements, start a program, etc) here
-  EOT
-
-  # These environment variables allow you to make Git commits right away after creating a
-  # workspace. Note that they take precedence over configuration defined in ~/.gitconfig!
-  # You can remove this block if you'd prefer to configure Git manually or using
-  # dotfiles. (see docs/dotfiles.md)
   env = {
     TERM = "xterm-256color"
   }
@@ -60,22 +34,6 @@ resource "coder_agent" "main" {
   # if you don't want to display any information.
   # For basic resources, you can use the `coder stat` command.
   # If you need more control, you can write your own script.
-  metadata {
-    display_name = "CPU Usage"
-    key          = "0_cpu_usage"
-    script       = "coder stat cpu"
-    interval     = 10
-    timeout      = 1
-  }
-
-  metadata {
-    display_name = "RAM Usage"
-    key          = "1_ram_usage"
-    script       = "coder stat mem"
-    interval     = 10
-    timeout      = 1
-  }
-
   metadata {
     display_name = "Home Disk"
     key          = "3_home_disk"
@@ -91,11 +49,26 @@ resource "coder_agent" "main" {
     interval     = 60
     timeout      = 1
   }
+  metadata {
+    display_name = "CPU Usage"
+    key          = "0_cpu_usage"
+    script       = "coder stat cpu"
+    interval     = 10
+    timeout      = 1
+  }
 
   metadata {
     display_name = "CPU Usage (Host)"
     key          = "5_cpu_usage_host"
     script       = "coder stat cpu --host"
+    interval     = 10
+    timeout      = 1
+  }
+
+  metadata {
+    display_name = "RAM Usage"
+    key          = "1_ram_usage"
+    script       = "coder stat mem"
     interval     = 10
     timeout      = 1
   }
@@ -181,8 +154,16 @@ data "docker_registry_image" "main" {
 
 resource "docker_image" "main" {
   name          = data.docker_registry_image.main.name
-  pull_triggers = [data.docker_registry_image.main.sha256_digest]
   keep_locally  = true
+}
+
+data "coder_parameter" "force_rebuild" {
+  name         = "Force rebuild"
+  type         = "bool"
+  description  = "Rebuild the Docker image rather than use the cached one."
+  mutable      = true
+  default      = false
+  ephemeral    = true
 }
 
 resource "docker_container" "workspace" {
@@ -195,6 +176,7 @@ resource "docker_container" "workspace" {
   # Use the docker gateway if the access URL is 127.0.0.1
   entrypoint = ["sh", "-c", replace(coder_agent.main.init_script, "/localhost|127\\.0\\.0\\.1/", "host.docker.internal")]
   env        = ["CODER_AGENT_TOKEN=${coder_agent.main.token}"]
+  runtime    = "sysbox-runc"
   host {
     host = "host.docker.internal"
     ip   = "host-gateway"
