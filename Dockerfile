@@ -9,6 +9,7 @@ ARG TS_VERSION=0.27.2
 ARG UV_VERSION=latest
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv-stage
+FROM docker.io/oven/bun:debian AS bun-stage
 
 # --- Stage 1: Builder ---
 FROM debian:trixie-slim AS builder
@@ -99,9 +100,8 @@ COPY --from=builder /extract/uv /extract/uvx /usr/local/bin/
 
 # Install .debs and Bun
 COPY --from=builder /extract/rg.deb /extract/fd.deb /tmp/
+COPY --from=bun-stage /usr/local/bin/bun /usr/local/bin/
 RUN dpkg -i /tmp/rg.deb /tmp/fd.deb && rm /tmp/*.deb && \
-    curl -fsSL https://bun.sh/install | bash && \
-    mv /root/.bun/bin/bun /usr/local/bin/bun && \
     ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
 # Setup User

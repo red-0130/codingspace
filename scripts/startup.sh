@@ -12,6 +12,4 @@ if [ ! -f ~/.init_done ]; then
   touch ~/.init_done
 fi
 
-# Add any commands that should be executed at workspace startup (e.g install requirements, start a program, etc) here
-
 echo "==> [init] Coder workspace startup complete and ready"

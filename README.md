@@ -16,12 +16,12 @@ This image is built on `node:lts-trixie-slim` using a **multi-stage build** proc
 
 - **Neovim (latest)**: Hyperextensible Vim-based text editor.
 - **Zellij (latest)**: A modern terminal workspace/multiplexer.
-- **Lazygit (0.64.1)**: Simple terminal UI for git commands.
-- **Superfile (1.6.0)**: A pretty and fancy terminal file manager.
-- **Ripgrep (15.2.0)**: Line-oriented search tool that recursively searches the current directory.
-- **Fd (10.5.0)**: A simple, fast and user-friendly alternative to 'find'.
+- **Lazygit**: Simple terminal UI for git commands.
+- **Superfile**: A pretty and fancy terminal file manager.
+- **Ripgrep**: Line-oriented search tool that recursively searches the current directory.
+- **Fd**: A simple, fast and user-friendly alternative to 'find'.
 - **FZF (latest)**: A general-purpose command-line fuzzy finder.
-- **Tree-sitter CLI (0.27.0)**: Incremental parsing system for programming tools.
+- **Tree-sitter CLI**: Incremental parsing system for programming tools.
 - **Build Essentials**: Includes `make`, `gcc`, etc.
 - **OpenSSH Client**: For secure remote connections.
 

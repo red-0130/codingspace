@@ -4,7 +4,7 @@ module "dotfiles" {
   source                  = "registry.coder.com/modules/dotfiles/coder"
   version                 = ">=1.0.29"
   agent_id                = coder_agent.main.id
-  default_dotfiles_uri    = "git@github.com:red-0130/dotfiles.git"
+  default_dotfiles_uri    = "git@github.com:${data.coder_workspace_owner.me.name}/dotfiles.git"
   default_dotfiles_branch = "main"
 }
 

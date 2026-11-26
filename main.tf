@@ -9,10 +9,6 @@ terraform {
   }
 }
 
-locals {
-  username = data.coder_workspace_owner.me.name
-}
-
 data "coder_provisioner" "me" {}
 data "coder_workspace" "me" {}
 data "coder_workspace_owner" "me" {}
@@ -23,7 +19,7 @@ resource "coder_agent" "main" {
   dir            = "/workspaces"
   auth           = "token"
   startup_script_behavior = "blocking"
-  startup_script = templatefile("${path.module}/scripts/startup.sh", {})
+  startup_script = file("${path.module}/scripts/startup.sh")
 
   env = {
     TERM = "xterm-256color"
@@ -154,6 +150,7 @@ data "docker_registry_image" "main" {
 
 resource "docker_image" "main" {
   name          = data.docker_registry_image.main.name
+  pull_triggers = data.coder_parameter.force_rebuild.value ? [timestamp()] : []
   keep_locally  = true
 }
 
