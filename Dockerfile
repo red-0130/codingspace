@@ -56,12 +56,7 @@ RUN git clone --depth 1 https://github.com/junegunn/fzf.git /tmp/fzf && \
 RUN curl -L -o /extract/rg.deb "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}/ripgrep_${RG_VERSION}-1_amd64.deb" && \
     curl -L -o /extract/fd.deb "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/fd_${FD_VERSION}_amd64.deb"
 
-# 7. Tree-sitter CLI
-RUN curl -L "https://github.com/tree-sitter/tree-sitter/releases/download/v${TS_VERSION}/tree-sitter-linux-x64.gz" | \
-    gunzip > /extract/ts/tree-sitter && \
-    chmod +x /extract/ts/tree-sitter
-
-# 8. Copy UV and compress all downloaded tools with UPX
+# 7. Copy UV and compress all downloaded tools with UPX
 COPY --from=uv-stage /uv /uvx /extract/
 RUN upx --best --lzma \
     /extract/nv/bin/nvim \
@@ -69,7 +64,6 @@ RUN upx --best --lzma \
     /extract/lg/lazygit \
     /extract/sf/dist/*/spf \
     /extract/fzf_bin/fzf \
-    /extract/ts/tree-sitter \
     /extract/uv \
     /extract/uvx
 
@@ -95,7 +89,6 @@ COPY --from=builder /extract/zj/zellij /usr/local/bin/
 COPY --from=builder /extract/lg/lazygit /usr/local/bin/
 COPY --from=builder /extract/sf/dist/*/spf /usr/local/bin/spf
 COPY --from=builder /extract/fzf_bin/fzf /usr/local/bin/
-COPY --from=builder /extract/ts/tree-sitter /usr/local/bin/
 COPY --from=builder /extract/uv /extract/uvx /usr/local/bin/
 
 # Install .debs and Bun
