@@ -56,7 +56,6 @@ jobs:
       - name: Test Neovim specific tools
         run: |
           docker run --rm ghcr.io/${{ github.repository }}:sha-${{ github.sha }} nvim --version
-          docker run --rm ghcr.io/${{ github.repository }}:sha-${{ github.sha }} tree-sitter --version
           docker run --rm ghcr.io/${{ github.repository }}:sha-${{ github.sha }} fd --version
           docker run --rm ghcr.io/${{ github.repository }}:sha-${{ github.sha }} rg --version
           docker run --rm ghcr.io/${{ github.repository }}:sha-${{ github.sha }} lazygit --version

@@ -63,7 +63,6 @@ docker build \
   --build-arg NV_VERSION=0.10.0 \
   --build-arg ZJ_VERSION=0.40.0 \
   --build-arg LG_VERSION=0.64.1 \
-  --build-arg TS_VERSION=0.27.0 \
   -t codingspace .
 ```
 

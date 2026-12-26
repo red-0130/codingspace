@@ -1,11 +1,10 @@
 # --- Version Configuration ---
 ARG NV_VERSION=latest
 ARG ZJ_VERSION=latest
-ARG LG_VERSION=0.66.3
+ARG LG_VERSION=0.69.0
 ARG RG_VERSION=16.0.0
 ARG FD_VERSION=10.5.2
 ARG SF_VERSION=1.6.1
-ARG TS_VERSION=0.27.2
 ARG UV_VERSION=latest
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv-stage
@@ -20,7 +19,6 @@ ARG LG_VERSION
 ARG RG_VERSION
 ARG FD_VERSION
 ARG SF_VERSION
-ARG TS_VERSION
 ARG UV_VERSION
 
 RUN apt-get update && apt-get install -y \
@@ -31,7 +29,7 @@ RUN apt-get update && apt-get install -y \
     upx-ucl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /extract/nv /extract/zj /extract/lg /extract/sf /extract/fzf_bin /extract/ts
+RUN mkdir -p /extract/nv /extract/zj /extract/lg /extract/sf /extract/fzf_bin
 
 # 1. Neovim
 RUN NV_DL_URL=$(if [ "$NV_VERSION" = "latest" ]; then echo "latest/download"; else echo "download/v$NV_VERSION"; fi) && \
